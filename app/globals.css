@@ -79,6 +79,8 @@ body{font-size:15px}
 .composer-hint{font-size:8px}
 .toast{font-size:13px}
 @media(max-width:620px){
+  /* The decorative illustration crowds the hero on phone layouts. */
+  .console-art{display:none}
   .hero-desc{font-size:14px}
   .hero-tags{font-size:8px}
   .top-note{font-size:8px}
@@ -387,3 +389,278 @@ button.invite-head:hover{color:var(--text)}
   .composer-hint { font-size: 6px; }
   .composer-hint kbd { font-size: 7px; }
 }
+
+/* Keep the room usable on short screens and narrow phones. */
+@media(max-width:620px){
+  .room-view{min-height:100svh;display:flex;flex-direction:column}
+  .room-topbar{flex:none;padding-inline:12px;gap:9px}
+  .room-crumb{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .room-layout{flex:1;min-height:0;min-width:0}
+  .people-panel{flex:none;grid-template-columns:minmax(0,1fr) auto;gap:7px 8px;padding:9px 12px}
+  .panel-label{min-width:0;gap:6px}
+  .voice-status{min-width:0;max-width:48vw}
+  .voice-status small{max-width:32vw}
+  .participants{min-width:0;scrollbar-width:none;overscroll-behavior-x:contain}
+  .participants::-webkit-scrollbar{display:none}
+  .participant{flex:none;max-width:48vw}
+  .participant-name{max-width:30vw}
+  .chat-panel{flex:1;min-width:0;min-height:240px;height:auto;max-height:none;padding:16px 12px 8px}
+  .chat-heading{gap:8px}
+  .chat-heading>div:first-child{min-width:0}
+  .chat-heading h1{overflow-wrap:anywhere}
+  .chat-heading-right{flex:none}
+  .message-list{min-height:0;overscroll-behavior:contain}
+  .composer{min-width:0;gap:4px;padding:5px}
+  .composer-add{width:27px}
+  .mic-button{width:29px}
+  .send-button{width:30px;height:30px}
+  .composer-hint{gap:8px;line-height:1.5}
+  .composer-hint span{min-width:0}
+  .image-preview{min-width:0}
+  .image-preview span{min-width:0}
+}
+@media(max-width:380px){
+  .landing{padding-inline:13px}
+  .hero h1{font-size:54px;letter-spacing:-4px}
+  .hero-tags{column-gap:9px}
+  .room-topbar{padding-inline:9px}
+  .room-crumb{font-size:8px}
+  .room-layout{min-height:0}
+  .people-panel{padding-inline:9px}
+  .voice-status{padding:6px;gap:6px}
+  .voice-status small{max-width:27vw}
+  .participant{gap:5px}
+  .participant-name{max-width:25vw}
+  .chat-panel{padding-inline:9px}
+  .chat-heading h1{font-size:21px}
+  .composer-hint{font-size:7px}
+}
+@media(max-height:600px) and (max-width:620px){
+  .room-topbar{height:52px}
+  .people-panel{padding-block:6px}
+  .people-panel .participants{max-height:36px;overflow-y:hidden}
+  .chat-panel{min-height:190px;padding-block:10px 6px}
+  .chat-heading{padding-bottom:9px}
+}
+
+/* iPhone viewport, safe-area, and touch-target refinements. */
+@media(max-width:620px){
+  html{-webkit-text-size-adjust:100%}
+  #app{min-height:100dvh}
+  .landing{padding-left:calc(14px + env(safe-area-inset-left));padding-right:calc(14px + env(safe-area-inset-right));padding-top:env(safe-area-inset-top)}
+  .landing-footer{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+  .entry-card input{font-size:16px}
+  .entry-card .button{min-height:46px}
+  .room-view{height:100dvh;min-height:0;padding-bottom:env(safe-area-inset-bottom);overflow:hidden;overscroll-behavior:none}
+  .room-topbar{height:calc(58px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px + env(safe-area-inset-right))}
+  .room-layout{flex:1;min-height:0}
+  .chat-panel{flex:1 1 auto;min-height:0;height:auto;max-height:none}
+  .message-list{flex:1 1 0;min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .composer{min-height:52px}
+  .composer input{font-size:16px}
+  .composer-add,.send-button{width:40px;height:40px}
+  .user-card .mic-button,.user-card .speaker-mute-button{width:42px;height:42px}
+  .leave-button{min-height:42px;min-width:42px}
+}
+@media(max-width:380px){
+  .composer-hint span:last-child{display:none}
+  .composer-hint{justify-content:flex-start}
+}
+
+.button .button-arrow{display:block;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* Keep Next.js development controls out of the rendered app preview. */
+nextjs-portal{display:none!important}
+
+/* Rebuilt compact room layout for phones and narrow responsive previews. */
+@media(max-width:760px){
+  .room-view{
+    display:flex;
+    flex-direction:column;
+    width:100%;
+    height:100dvh;
+    min-height:0;
+    overflow:hidden;
+    padding-bottom:env(safe-area-inset-bottom);
+    overscroll-behavior:none;
+  }
+  .room-topbar{
+    flex:none;
+    height:calc(58px + env(safe-area-inset-top));
+    gap:10px;
+    padding:env(safe-area-inset-top) calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left));
+  }
+  .room-topbar .brand{flex:none;font-size:17px}
+  .room-crumb{flex:1;min-width:0;gap:6px;overflow:hidden;white-space:nowrap;font-size:9px}
+  .room-crumb #room-title{max-width:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .room-crumb #room-code-display{flex:none}
+  .leave-wrap{flex:none;margin-left:0}
+  .leave-button{display:flex;align-items:center;justify-content:center;gap:6px;width:auto;min-width:72px;height:42px;min-height:42px;padding:0 9px;font-size:9px;letter-spacing:.08em;white-space:nowrap}
+  .leave-button .leave-icon{display:grid;place-items:center;flex:none;width:14px;height:14px;margin:0;color:var(--orange)}
+  .leave-button .leave-icon svg{display:block;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .leave-button .leave-label{margin:0;color:inherit;font:inherit;letter-spacing:inherit}
+  .leave-confirm{right:0;width:min(260px,calc(100vw - 24px))}
+
+  .room-layout{
+    display:flex;
+    flex:1 1 auto;
+    flex-direction:column;
+    width:100%;
+    min-width:0;
+    min-height:0;
+    overflow:hidden;
+  }
+  .people-panel{
+    order:0;
+    flex:none;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"label voice" "participants participants";
+    align-items:center;
+    gap:7px 10px;
+    min-width:0;
+    padding:9px calc(14px + env(safe-area-inset-right)) 9px calc(14px + env(safe-area-inset-left));
+    border:0;
+    border-bottom:1px solid #292a25;
+  }
+  .panel-label{grid-area:label;justify-content:flex-start;gap:8px;min-width:0;font-size:9px}
+  .member-count{height:20px;min-width:24px;font-size:10px}
+  .voice-status{
+    grid-area:voice;
+    max-width:min(52vw,250px);
+    min-width:0;
+    min-height:42px;
+    gap:8px;
+    margin:0;
+    padding:6px 9px;
+  }
+  button.voice-status{width:auto}
+  .voice-status>div:nth-child(2){min-width:0}
+  .voice-status b{font-size:10px}
+  .voice-status small{max-width:36vw;font-size:8px}
+  #room-lock-toggle{grid-column:1/-1;grid-row:3;justify-self:end;width:auto;min-height:38px;margin:0;padding:7px 10px;font-size:10px}
+  .people-label,.panel-spacer,.invite-box{display:none}
+  .participants{
+    grid-area:participants;
+    display:flex;
+    flex-direction:row;
+    gap:4px;
+    min-width:0;
+    max-width:100%;
+    overflow-x:auto;
+    padding:8px 0 2px;
+    scrollbar-width:none;
+    overscroll-behavior-x:contain;
+  }
+  .participants::-webkit-scrollbar{display:none}
+  .participant{flex:none;max-width:42vw;padding:3px 5px 3px 0}
+  .participant .avatar{width:30px;height:30px;font-size:12px}
+  .participant-name{max-width:24vw;font-size:10px}
+  .participant-state{display:none}
+  .admin-crown{top:-9px;right:auto;left:50%;transform:translateX(-50%);width:15px;height:10px;padding:0;border:0;border-radius:0;background:transparent}
+  .admin-crown svg{filter:drop-shadow(0 1px 1px #0009)}
+  .user-card{display:none}
+
+  .chat-panel{
+    order:1;
+    display:flex;
+    flex:1 1 auto;
+    flex-direction:column;
+    width:100%;
+    min-width:0;
+    min-height:0;
+    height:auto;
+    max-height:none;
+    padding:14px calc(14px + env(safe-area-inset-right)) 8px calc(14px + env(safe-area-inset-left));
+  }
+  .chat-heading{flex:none;gap:10px;padding-bottom:12px}
+  .chat-heading>div:first-child{flex:1;min-width:0}
+  .chat-eyebrow{font-size:9px}
+  .chat-heading h1{margin:5px 0 3px;font-size:clamp(21px,6vw,26px);overflow-wrap:anywhere}
+  .chat-heading p{font-size:10px;line-height:1.4}
+  .chat-heading-right{flex:none;font-size:8px}
+  .message-list{
+    flex:1 1 0;
+    min-height:0;
+    overflow-y:auto;
+    padding:14px 1px 10px;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+  .message{gap:8px;margin-bottom:14px}
+  .message .avatar{width:28px;height:28px;font-size:10px}
+  .message-content{flex:1;min-width:0}
+  .message-meta{flex-wrap:wrap;gap:4px 7px}
+  .message-text{font-size:14px;line-height:1.55}
+  .system-message{margin:12px 8px}
+  .image-error{margin-left:0}
+  .image-preview{width:100%;max-width:100%;margin-left:0}
+  .image-preview span{flex:1;min-width:0;max-width:none}
+  .chat-image{max-width:100%;max-height:min(36dvh,280px)}
+  .composer{flex:none;min-width:0;min-height:52px;height:auto;gap:5px;padding:5px}
+  .composer input{width:0;min-width:0;flex:1;font-size:16px}
+  .composer-add,.send-button{width:40px;height:40px;flex:none}
+  .composer-hint{flex:none;justify-content:flex-start;gap:8px;padding:6px 2px 0;font-size:7px;line-height:1.4}
+  .composer-hint span:last-child{display:none}
+  .voice-context-menu{width:min(260px,calc(100vw - 24px))}
+}
+@media(max-width:380px){
+  .room-topbar{gap:7px;padding-left:calc(10px + env(safe-area-inset-left));padding-right:calc(10px + env(safe-area-inset-right))}
+  .room-topbar .brand{gap:6px;font-size:15px}
+  .room-crumb{gap:4px;font-size:8px}
+  .people-panel{column-gap:6px;padding-left:calc(10px + env(safe-area-inset-left));padding-right:calc(10px + env(safe-area-inset-right))}
+  .voice-status{max-width:50vw;padding-inline:7px}
+  .voice-status small{max-width:30vw}
+  .participant{gap:5px}
+  .participant-name{max-width:21vw}
+  .chat-panel{padding-left:calc(10px + env(safe-area-inset-left));padding-right:calc(10px + env(safe-area-inset-right))}
+}
+@media(max-height:600px) and (max-width:760px){
+  .people-panel{gap:5px 8px;padding-top:6px;padding-bottom:6px}
+  .voice-status{min-height:38px}
+  .user-card .speaker-mute-button,.user-card .mic-button{width:36px;height:36px}
+  .chat-panel{padding-top:9px;padding-bottom:5px}
+  .chat-heading{padding-bottom:8px}
+  .message-list{padding-top:8px}
+  .composer{min-height:46px}
+  .composer-add,.send-button{width:36px;height:36px}
+}
+
+.room-controls{flex:none;margin:0 0 8px}
+@media(min-width:761px){.room-controls{display:none}}
+.room-controls-toggle{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;padding:0 11px;border:1px solid #34362d;border-radius:5px;background:#1b1d18;color:#c5c6ba;font:9px var(--mono);letter-spacing:.08em;cursor:pointer}
+.room-controls-toggle::-webkit-details-marker{display:none}
+.room-controls-toggle svg{width:15px;height:15px;flex:none;fill:none;stroke:var(--acid);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s ease}
+.room-controls[open]>.room-controls-toggle svg{transform:rotate(180deg)}
+.room-control-panel{display:flex;align-items:center;gap:8px;margin-top:5px;padding:8px;border:1px solid #303229;border-radius:5px;background:#191b17}
+.room-control-panel button.voice-status{flex:1;min-width:0;width:auto;min-height:42px;margin:0;padding:7px 9px;gap:8px}
+.room-control-actions{display:flex;flex:none;gap:7px}
+.room-control-actions .speaker-mute-button,.room-control-actions .mic-button{display:grid;place-items:center;flex:none;width:42px;height:42px;margin:0;border:1px solid #373930;border-radius:5px;background:#20211d;color:#aeb0a4}
+.room-control-actions .speaker-mute-button:hover,.room-control-actions .mic-button:hover{border-color:#74834e;color:var(--acid);background:#272a21}
+.room-control-actions .speaker-mute-button.muted{border-color:#755041;background:#2b201b;color:var(--orange)}
+.room-control-actions .mic-button.active{border-color:var(--acid);background:var(--acid);color:#171a10}
+.room-control-actions svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:760px){
+  .room-controls{margin-bottom:6px}
+  .composer-hint{display:none}
+  .room-controls-toggle{min-height:42px}
+  .room-control-panel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:7px}
+  .room-control-panel button.voice-status{max-width:none;min-height:42px}
+  .room-control-actions{gap:5px}
+  .room-control-actions .speaker-mute-button,.room-control-actions .mic-button{width:40px;height:40px}
+}
+@media(prefers-reduced-motion:reduce){.room-controls-toggle svg{transition:none}}
+
+.message-text.single-emoji{font-size:56px;line-height:1.12;letter-spacing:0;overflow-wrap:normal}
+@media(max-width:760px){.message-text.single-emoji{font-size:48px}}
+
+@media(min-width:761px){
+  .leave-wrap{margin-left:auto}
+  .leave-button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:42px;height:auto;padding:10px 13px;font-size:10px;white-space:nowrap}
+  .leave-button .leave-icon{display:grid;place-items:center;flex:none;width:14px;height:14px;margin:0;color:var(--orange)}
+  .leave-button .leave-icon svg{display:block;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .leave-button .leave-label{margin:0;color:inherit;font:inherit;letter-spacing:inherit}
+}
+
+.panel-label #panel-room-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font:800 16px/1.2 var(--sans);letter-spacing:-.35px}
+@media(max-width:760px){.panel-label #panel-room-name{font-size:14px}}

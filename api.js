@@ -1,4 +1,3 @@
-import 'dotenv/config';
 import express from 'express';
 import { randomBytes } from 'node:crypto';
 
@@ -36,9 +35,9 @@ function emitReaction(room, messageId) {
     client.res.write(`event: reaction\ndata: ${JSON.stringify({ ...base, myReaction })}\n\n`);
   }
 }
-function emitAdmin(room) {
+function emitAdmin(room, context = {}) {
   const admin = room.clients.get(room.adminId);
-  emit(room, 'admin', { adminId: room.adminId, adminName: admin?.name || '' });
+  emit(room, 'admin', { adminId: room.adminId, adminName: admin?.name || '', ...context });
 }
 function removeClient(room, client, roomCode) {
   room.clients.delete(client.id);
@@ -48,7 +47,7 @@ function removeClient(room, client, roomCode) {
   if (room.adminId === client.id) {
     const next = [...room.clients.values()].sort((a, b) => a.joinOrder - b.joinOrder)[0];
     room.adminId = next?.id || null;
-    emitAdmin(room);
+    emitAdmin(room, { reason: 'admin-left', previousAdminName: client.name });
   }
   if (!room.clients.size) rooms.delete(roomCode);
 }
@@ -73,7 +72,7 @@ app.use(async (req, res) => {
   try {
     if (req.method === 'POST' && url.pathname === '/api/rooms') {
       const data = await body(req);
-      const name = cleanName(data.name);
+      const name = cleanName(data.name).slice(0, 10);
       const user = cleanName(data.user);
       if (!name || !user) return send(res, 400, { error: 'Add a room name and your name to continue.' });
       const roomCode = code();
@@ -254,5 +253,4 @@ app.use((error, req, res, next) => {
   res.status(status).json({ error: status === 413 ? 'Request is too large.' : 'Invalid request body.' });
 });
 
-const port = Number(process.env.PORT || 3001);
-app.listen(port, '0.0.0.0', () => console.log(`Partyline API is listening on port ${port}`));
+export default app;

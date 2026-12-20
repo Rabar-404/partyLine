@@ -31,8 +31,44 @@ const voicePreferences = new Map();
 const typingTimers = new Map();
 const pendingTypingMessages = new Map();
 const pendingTypingMessageTimers = new Map();
-const sessionId = sessionStorage.getItem('partyline-id') || crypto.randomUUID();
+function createSessionId() {
+  const webCrypto = globalThis.crypto;
+  if (typeof webCrypto?.randomUUID === 'function') return webCrypto.randomUUID();
+  if (typeof webCrypto?.getRandomValues === 'function') {
+    return [...webCrypto.getRandomValues(new Uint8Array(16))]
+      .map(value => value.toString(16).padStart(2, '0'))
+      .join('');
+  }
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
+}
+const sessionId = sessionStorage.getItem('partyline-id') || createSessionId();
 sessionStorage.setItem('partyline-id', sessionId);
+
+const roomResponsiveQuery = window.matchMedia('(max-width: 760px)');
+function placeRoomVoiceControls(isResponsive = roomResponsiveQuery.matches) {
+  const voiceButton = $('#voice-source-button');
+  const speakerButton = $('#speaker-mute-button');
+  const micButton = $('#mic-button');
+  const roomControls = $('.room-control-panel');
+  const actionGroup = $('.room-control-actions');
+  const peoplePanel = $('.people-panel');
+  const lockButton = $('#room-lock-toggle');
+  const userCard = $('.user-card');
+
+  if (isResponsive) {
+    roomControls.insertBefore(voiceButton, actionGroup);
+    actionGroup.append(speakerButton, micButton);
+  } else {
+    peoplePanel.insertBefore(voiceButton, lockButton);
+    userCard.append(speakerButton, micButton);
+  }
+}
+placeRoomVoiceControls();
+if (roomResponsiveQuery.addEventListener) {
+  roomResponsiveQuery.addEventListener('change', event => placeRoomVoiceControls(event.matches));
+} else {
+  roomResponsiveQuery.addListener(event => placeRoomVoiceControls(event.matches));
+}
 
 function notify(message, error = false) {
   toast.textContent = message;
@@ -89,7 +125,7 @@ function showRoom() {
   roomView.classList.remove('hidden');
   document.title = `${activeRoom.name} — Partyline`;
   $('#room-title').textContent = activeRoom.name.toUpperCase();
-  $('#chat-room-name').textContent = activeRoom.name;
+  $('#panel-room-name').textContent = activeRoom.name;
   $('#room-code-display').textContent = activeRoom.code;
   $('#invite-code').textContent = activeRoom.code;
   $('#self-name').textContent = activeRoom.user;
@@ -180,7 +216,7 @@ async function enterRoom(roomCode, name, createName, updateUrl = true) {
   if (!user) throw new Error('Add your name to continue.');
   let code = roomCode;
   if (createName) {
-    const result = await request('/api/rooms', { method: 'POST', body: JSON.stringify({ id: sessionId, name: createName.trim().slice(0, 32), user }) });
+    const result = await request('/api/rooms', { method: 'POST', body: JSON.stringify({ id: sessionId, name: createName.trim().slice(0, 10), user }) });
     code = result.code;
   }
   code = code.trim().toUpperCase();
@@ -239,8 +275,15 @@ function connectEvents() {
   });
   source.addEventListener('reaction', event => applyReaction(JSON.parse(event.data)));
   source.addEventListener('admin', event => {
-    activeRoom.adminId = JSON.parse(event.data).adminId;
+    const update = JSON.parse(event.data);
+    activeRoom.adminId = update.adminId;
     updateAdminControls(); renderPeople();
+    if (update.reason === 'admin-left' && update.adminId && update.previousAdminName) {
+      const notice = update.adminId === sessionId
+        ? `You have been given admin from ${update.previousAdminName} because ${update.previousAdminName} left the room`
+        : `${update.adminName} has been granted admin role because ${update.previousAdminName} left the room`;
+      systemMessage(notice);
+    }
   });
   source.addEventListener('room-state', event => {
     activeRoom.locked = JSON.parse(event.data).locked;
@@ -269,7 +312,6 @@ function renderPeople() {
   if (!activeRoom) return;
   const all = [{ id: sessionId, name: activeRoom.user }, ...people.values()];
   $('#member-count').textContent = String(all.length).padStart(2, '0');
-  $('#heading-count').textContent = `${all.length} ${all.length === 1 ? 'PLAYER' : 'PLAYERS'}`;
   const container = $('#participants');
   container.replaceChildren();
   all.forEach(person => {
@@ -296,6 +338,18 @@ function renderPeople() {
   updateMicControl();
 }
 function timeLabel(timestamp) { return new Date(timestamp).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+const emojiGraphemeSegmenter = typeof Intl.Segmenter === 'function'
+  ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+  : null;
+const emojiCharacterPattern = /[\p{Extended_Pictographic}\p{Regional_Indicator}]/u;
+const singleEmojiFallbackPattern = /^(?:\p{Extended_Pictographic}(?:\uFE0F|\uFE0E)?(?:\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\uFE0E)?(?:\p{Emoji_Modifier})?)*|\p{Regional_Indicator}{2}|[#*0-9]\uFE0F?\u20E3)$/u;
+function isSingleEmojiMessage(value) {
+  const text = String(value || '').trim();
+  if (!text || !emojiCharacterPattern.test(text)) return false;
+  if (!emojiGraphemeSegmenter) return singleEmojiFallbackPattern.test(text);
+  const segments = emojiGraphemeSegmenter.segment(text)[Symbol.iterator]();
+  return !segments.next().done && segments.next().done;
+}
 function renderLinkedText(element, value) {
   const pattern = /(?:https?:\/\/|www\.)[^\s<>"']+/gi;
   let cursor = 0;
@@ -382,7 +436,9 @@ function appendMessage(message, scroll = true) {
   const meta = document.createElement('div'); meta.className = 'message-meta';
   const username = document.createElement('b'); username.textContent = message.user;
   const time = document.createElement('time'); time.textContent = timeLabel(message.time);
-  const text = document.createElement('div'); text.className = 'message-text'; renderLinkedText(text, message.text || '');
+  const text = document.createElement('div'); text.className = 'message-text';
+  if (isSingleEmojiMessage(message.text)) text.classList.add('single-emoji');
+  renderLinkedText(text, message.text || '');
   meta.append(username, time); content.append(meta);
   if (message.text) content.append(text);
   if (message.image) {
